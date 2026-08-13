@@ -16,7 +16,7 @@ import {
 } from "./skill-data"
 
 const SIDEBAR_ORDER = 250
-const COLLAPSED_KEY = "opencode-skills-sidebar.collapsed"
+const COLLAPSED_KEY = "opencode-sidebar-skills.collapsed"
 
 const tui: TuiPlugin = async (api) => {
   const [skills, setSkills] = createSignal<SkillSummary[]>([])
@@ -331,7 +331,7 @@ const tui: TuiPlugin = async (api) => {
 }
 
 const plugin: TuiPluginModule & { id: string } = {
-  id: "opencode-skills-sidebar",
+  id: "opencode-sidebar-skills",
   tui,
 }
 

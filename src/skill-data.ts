@@ -1,7 +1,7 @@
 import type { TuiPluginApi } from "@opencode-ai/plugin/tui"
 import type { Part } from "@opencode-ai/sdk/v2"
 
-const HIDDEN_KEY = "opencode-skills-sidebar.hidden"
+const HIDDEN_KEY = "opencode-sidebar-skills.hidden"
 
 export interface SkillSummary {
   name: string

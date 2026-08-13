@@ -1,35 +1,55 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { build } from "esbuild"
+import { readFile } from "node:fs/promises"
+import { mkdirSync, rmSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import { createSolidTransformPlugin } from "@opentui/solid/bun-plugin"
+import { transformAsync } from "@babel/core"
+import presetSolid from "babel-preset-solid"
+import presetTypeScript from "@babel/preset-typescript"
 
-const root = fileURLToPath(new URL("..", import.meta.url))
-const entrypoint = fileURLToPath(new URL("../src/tui.tsx", import.meta.url))
 const outdir = fileURLToPath(new URL("../dist", import.meta.url))
 const outfile = fileURLToPath(new URL("../dist/tui.js", import.meta.url))
-const sourcemap = fileURLToPath(new URL("../dist/tui.js.map", import.meta.url))
+
+function solidTransformPlugin() {
+  return {
+    name: "opentui-solid-transform",
+    setup(build) {
+      build.onLoad({ filter: /\.[cm]?[jt]sx$/ }, async (args) => {
+        const source = await readFile(args.path, "utf8")
+        const result = await transformAsync(source, {
+          filename: args.path,
+          configFile: false,
+          babelrc: false,
+          presets: [
+            [presetSolid, { moduleName: "@opentui/solid", generate: "universal" }],
+            presetTypeScript,
+          ],
+        })
+        return { contents: result?.code ?? source, loader: "js" }
+      })
+    },
+  }
+}
 
 rmSync(outdir, { recursive: true, force: true })
 mkdirSync(outdir, { recursive: true })
 
-const result = await Bun.build({
-  entrypoints: [entrypoint],
-  root,
+const result = await build({
+  entryPoints: [fileURLToPath(new URL("../src/tui.tsx", import.meta.url))],
+  bundle: true,
   format: "esm",
-  target: "bun",
+  platform: "neutral",
+  target: "esnext",
   sourcemap: "external",
-  write: false,
-  plugins: [createSolidTransformPlugin()],
-  external: ["@opencode-ai/plugin/tui", "@opentui/core", "@opentui/solid", "solid-js"],
+  outfile,
+  external: ["@opencode-ai/plugin/tui", "@opentui/core", "@opentui/keymap", "@opentui/solid", "solid-js"],
+  alias: {
+    "solid-js/dist/server.js": "solid-js/dist/solid.js",
+    "solid-js/store/dist/server.js": "solid-js/store/dist/store.js",
+  },
+  plugins: [solidTransformPlugin()],
 })
 
-if (!result.success) {
-  for (const log of result.logs) {
-    console.error(log)
-  }
+if (result.errors.length > 0) {
+  console.error(result.errors)
   process.exit(1)
-}
-
-for (const artifact of result.outputs) {
-  const destination = artifact.kind === "entry-point" ? outfile : sourcemap
-  writeFileSync(destination, Buffer.from(await artifact.arrayBuffer()))
 }

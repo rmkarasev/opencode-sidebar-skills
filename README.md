@@ -1,4 +1,4 @@
-# opencode-skills-sidebar
+# opencode-sidebar-skills
 
 OpenCode TUI plugin that adds a `Skills` section to the right sidebar and shows which skills have been loaded in the current session.
 
@@ -8,11 +8,11 @@ This plugin is a **TUI plugin**, so it must be configured in `~/.config/opencode
 
 ### 1. Build the plugin
 
-From this directory:
+From this directory (requires Node.js 18+):
 
 ```bash
-bun install
-bun run build
+npm install
+npm run build
 ```
 
 That produces:
@@ -29,7 +29,7 @@ Add the built file to `~/.config/opencode/tui.json`:
   "$schema": "https://opencode.ai/tui.json",
   "theme": "system",
   "plugin": [
-    "/Users/CTW03903/.config/opencode/plugins/opencode-skills-sidebar/dist/tui.js"
+    "~/.config/opencode/plugins/opencode-sidebar-skills/dist/tui.js"
   ]
 }
 ```
@@ -61,7 +61,7 @@ You can hide skills you do not want to see in the sidebar (for example, the
 
 When at least one skill is hidden, the collapsed sidebar header shows
 `(N loaded, M hidden)`. The hidden set is stored under
-`opencode-skills-sidebar.hidden` in the TUI plugin kv and survives restarts.
+`opencode-sidebar-skills.hidden` in the TUI plugin kv and survives restarts.
 
 ## How it works
 
@@ -79,11 +79,17 @@ Main points:
 Build:
 
 ```bash
-bun run build
+npm run build
 ```
 
 Type-check only:
 
 ```bash
-bun run typecheck
+npm run typecheck
 ```
+
+## Compatibility
+
+Verified with opencode 1.18.x (`@opentui` 0.4.5). After upgrading opencode,
+check the `@opencode-ai/plugin` / `@opentui` versions shipped with the new
+release, align this plugin's dependencies accordingly, rebuild and re-verify.
